@@ -78,11 +78,6 @@ AC_EGREP_HEADER([getExpansionLoc], [clang/Basic/SourceManager.h], [],
 AC_EGREP_HEADER([DiagnosticConsumer], [clang/Basic/Diagnostic.h], [],
 	[AC_DEFINE([DiagnosticConsumer], [DiagnosticClient],
 	[Define to DiagnosticClient for older versions of clang])])
-AC_EGREP_HEADER([DiagnosticsEngine], [clang/Basic/Diagnostic.h],
-	[AC_DEFINE([DiagnosticInfo], [Diagnostic],
-	[Define to Diagnostic for newer versions of clang])],
-	[AC_DEFINE([DiagnosticsEngine], [Diagnostic],
-	[Define to Diagnostic for older versions of clang])])
 AC_EGREP_HEADER([ArrayRef], [clang/Driver/Driver.h],
 	[AC_DEFINE([USE_ARRAYREF], [],
 		[Define if Driver::BuildCompilation takes ArrayRef])
