@@ -58,6 +58,7 @@
 #endif
 #include <clang/Basic/Version.h>
 #include <clang/Basic/Builtins.h>
+#include <clang/Basic/DiagnosticOptions.h>
 #include <clang/Basic/FileManager.h>
 #include <clang/Basic/TargetOptions.h>
 #include <clang/Basic/TargetInfo.h>
@@ -66,11 +67,6 @@
 #include <clang/Driver/Tool.h>
 #include <clang/Frontend/CompilerInstance.h>
 #include <clang/Frontend/CompilerInvocation.h>
-#ifdef HAVE_BASIC_DIAGNOSTICOPTIONS_H
-#include <clang/Basic/DiagnosticOptions.h>
-#else
-#include <clang/Frontend/DiagnosticOptions.h>
-#endif
 #include <clang/Frontend/TextDiagnosticPrinter.h>
 #ifdef HAVE_LEX_HEADERSEARCHOPTIONS_H
 #include <clang/Lex/HeaderSearchOptions.h>
@@ -766,23 +762,13 @@ static bool is_implicit(const IdentifierInfo *ident, int pencil)
  * builtins.
  */
 struct MyDiagnosticPrinter : public TextDiagnosticPrinter {
-	const DiagnosticOptions *DiagOpts;
 	int pencil;
-#ifdef HAVE_BASIC_DIAGNOSTICOPTIONS_H
 	MyDiagnosticPrinter(DiagnosticOptions *DO, int pencil) :
 		TextDiagnosticPrinter(llvm::errs(), DO), pencil(pencil) {}
 	virtual DiagnosticConsumer *clone(DiagnosticsEngine &Diags) const {
 		return new MyDiagnosticPrinter(&Diags.getDiagnosticOptions(),
 						pencil);
 	}
-#else
-	MyDiagnosticPrinter(const DiagnosticOptions &DO, int pencil) :
-		DiagOpts(&DO), TextDiagnosticPrinter(llvm::errs(), DO),
-		pencil(pencil) {}
-	virtual DiagnosticConsumer *clone(DiagnosticsEngine &Diags) const {
-		return new MyDiagnosticPrinter(*DiagOpts, pencil);
-	}
-#endif
 	virtual void HandleDiagnostic(DiagnosticsEngine::Level level,
 					const Diagnostic &info) {
 		if (info.getID() == diag::ext_implicit_function_decl_c99 &&
@@ -899,23 +885,11 @@ static CompilerInvocation *construct_invocation(const char *filename,
 
 #endif
 
-#ifdef HAVE_BASIC_DIAGNOSTICOPTIONS_H
-
 static MyDiagnosticPrinter *construct_printer(CompilerInstance *Clang,
 	int pencil)
 {
 	return new MyDiagnosticPrinter(new DiagnosticOptions(), pencil);
 }
-
-#else
-
-static MyDiagnosticPrinter *construct_printer(CompilerInstance *Clang,
-	int pencil)
-{
-	return new MyDiagnosticPrinter(Clang->getDiagnosticOpts(), pencil);
-}
-
-#endif
 
 #ifdef CREATETARGETINFO_TAKES_SHARED_PTR
 
