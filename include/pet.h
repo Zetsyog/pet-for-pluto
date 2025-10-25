@@ -44,6 +44,11 @@ int pet_options_get_encapsulate_dynamic_control(isl_ctx *ctx);
 int pet_options_set_signed_overflow(isl_ctx *ctx, int val);
 int pet_options_get_signed_overflow(isl_ctx *ctx);
 
+/* Add an implicit #define into the predefines buffer which is
+ * read before the source file is preprocessed.
+ */
+isl_stat pet_options_append_defines(isl_ctx *ctx, const char *val);
+
 struct pet_loc;
 typedef struct pet_loc pet_loc;
 

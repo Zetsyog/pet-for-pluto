@@ -84,6 +84,9 @@ ISL_CTX_SET_CHOICE_DEF(pet_options, struct pet_options, pet_options_args,
 ISL_CTX_GET_CHOICE_DEF(pet_options, struct pet_options, pet_options_args,
 	signed_overflow)
 
+ISL_CTX_APPEND_STR_LIST_DEF(pet_options, struct pet_options, pet_options_args,
+	n_define, defines)
+
 /* Create an isl_ctx that references the pet options.
  */
 isl_ctx *isl_ctx_alloc_with_pet_options()
