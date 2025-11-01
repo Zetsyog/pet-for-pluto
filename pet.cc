@@ -730,9 +730,10 @@ static bool is_implicit(const IdentifierInfo *ident, int pencil)
  * builtins.
  */
 struct MyDiagnosticPrinter : public TextDiagnosticPrinter {
-	DiagnosticOptions *DiagOpts;
+	using DiagOptsType = isl::clang::Wrap::DiagOptsType;
+	DiagOptsType DiagOpts;
 	int pencil;
-	MyDiagnosticPrinter(DiagnosticOptions *DO, int pencil) :
+	MyDiagnosticPrinter(DiagOptsType DO, int pencil) :
 		TextDiagnosticPrinter(llvm::errs(), DO), DiagOpts(DO),
 		pencil(pencil) {}
 	virtual DiagnosticConsumer *clone(DiagnosticsEngine &Diags) const {
@@ -779,7 +780,7 @@ struct Extractor : public isl::clang::Wrap {
  */
 TextDiagnosticPrinter *Extractor::construct_printer()
 {
-	return new MyDiagnosticPrinter(new DiagnosticOptions(),
+	return new MyDiagnosticPrinter(getDiagnosticOptions(),
 					options->pencil);
 }
 
