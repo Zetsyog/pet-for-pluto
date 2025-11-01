@@ -730,12 +730,13 @@ static bool is_implicit(const IdentifierInfo *ident, int pencil)
  * builtins.
  */
 struct MyDiagnosticPrinter : public TextDiagnosticPrinter {
+	DiagnosticOptions *DiagOpts;
 	int pencil;
 	MyDiagnosticPrinter(DiagnosticOptions *DO, int pencil) :
-		TextDiagnosticPrinter(llvm::errs(), DO), pencil(pencil) {}
+		TextDiagnosticPrinter(llvm::errs(), DO), DiagOpts(DO),
+		pencil(pencil) {}
 	virtual DiagnosticConsumer *clone(DiagnosticsEngine &Diags) const {
-		return new MyDiagnosticPrinter(&Diags.getDiagnosticOptions(),
-						pencil);
+		return new MyDiagnosticPrinter(DiagOpts, pencil);
 	}
 	virtual void HandleDiagnostic(DiagnosticsEngine::Level level,
 					const Diagnostic &info) {
