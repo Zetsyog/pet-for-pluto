@@ -40,11 +40,7 @@
 #include <vector>
 #include <iostream>
 #include <type_traits>
-#ifdef HAVE_ADT_OWNINGPTR_H
-#include <llvm/ADT/OwningPtr.h>
-#else
 #include <memory>
-#endif
 #ifdef HAVE_LLVM_OPTION_ARG_H
 #include <llvm/Option/Arg.h>
 #endif
@@ -113,10 +109,6 @@ using namespace clang;
 using namespace clang::driver;
 #ifdef HAVE_LLVM_OPTION_ARG_H
 using namespace llvm::opt;
-#endif
-
-#ifdef HAVE_ADT_OWNINGPTR_H
-#define unique_ptr	llvm::OwningPtr
 #endif
 
 /* Called if we found something we didn't expect in one of the pragmas.
@@ -1106,19 +1098,15 @@ static llvm::ErrorOr<const FileEntry *> getFile(T& obj,
  *
  * If "buffer" is a pointer, simply return the pointer.
  * If "buffer" is a std::unique_ptr, call release() on it.
- * Note that std::unique_ptr was not being used back when clang
- * was still using llvm::OwningPtr.
  */
 static llvm::MemoryBuffer *release(llvm::MemoryBuffer *buffer)
 {
 	return buffer;
 }
-#ifndef HAVE_ADT_OWNINGPTR_H
 static llvm::MemoryBuffer *release(std::unique_ptr<llvm::MemoryBuffer> buffer)
 {
 	return buffer.release();
 }
-#endif
 
 /* Pencil specific predefines.
  */
