@@ -58,7 +58,6 @@
 #endif
 #include <clang/Basic/Version.h>
 #include <clang/Basic/Builtins.h>
-#include <clang/Basic/FileSystemOptions.h>
 #include <clang/Basic/FileManager.h>
 #include <clang/Basic/TargetOptions.h>
 #include <clang/Basic/TargetInfo.h>
