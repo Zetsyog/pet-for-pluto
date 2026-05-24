@@ -10,7 +10,7 @@ FORCE:
 isl/libisl.la: FORCE
 	cd isl; $(MAKE) $(AM_MAKEFLAGS) libisl.la
 
-@HIDDEN_ACLOCAL_AMFLAGS@ = -I m4
+@HIDDEN_ACLOCAL_AMFLAGS@ = -I m4 -I @ISL_M4_DIR@
 
 LIB_ISL = $(ISL_LA) @ISL_LIBS@
 

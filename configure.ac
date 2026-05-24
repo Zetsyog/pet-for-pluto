@@ -24,6 +24,7 @@ AC_SUBST(ISL_CFLAGS)
 AC_SUBST(ISL_LIBS)
 AC_SUBST(ISL_SRCDIR)
 AC_SUBST(ISL_BUILDDIR)
+AC_SUBST(ISL_M4_DIR)
 case "$with_isl" in
 bundled)
 	ISL_CFLAGS="-I\$(top_srcdir)/isl/include -I\$(top_builddir)/isl/include"
@@ -31,6 +32,7 @@ bundled)
 	ISL_CFLAGS="$ISL_CFLAGS -I\$(top_builddir)/isl/interface/include"
 	ISL_SRCDIR="$srcdir/isl"
 	ISL_BUILDDIR=isl
+	ISL_M4_DIR="$ISL_SRCDIR/m4"
 	;;
 build)
 	ISL_SRCDIR="$isl_srcdir"
@@ -39,10 +41,12 @@ build)
 	ISL_CFLAGS="$ISL_CFLAGS -I$isl_srcdir/interface/include"
 	ISL_CFLAGS="$ISL_CFLAGS -I$ISL_BUILDDIR/interface/include"
 	ISL_LIBS="$with_isl_builddir/libisl.la"
+	ISL_M4_DIR="$ISL_SRCDIR/m4"
 	;;
 system)
 	PKG_CHECK_MODULES([ISL], [isl])
 	PACKAGE_CFLAGS_ISL="$ISL_CFLAGS"
+	ISL_M4_DIR="$($PKG_CONFIG --variable=datadir isl)"/aclocal
 esac
 AM_CONDITIONAL(HAVE_ISL_BUILDDIR, test "x$ISL_BUILDDIR" != "x")
 
