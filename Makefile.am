@@ -11,6 +11,7 @@ isl/libisl.la: FORCE
 	cd isl; $(MAKE) $(AM_MAKEFLAGS) libisl.la
 
 @HIDDEN_ACLOCAL_AMFLAGS@ = -I m4 -I @ISL_M4_DIR@
+$(top_srcdir)/aclocal.m4: @ISL_M4_DIR@/isl_detect_clang.m4
 
 LIB_ISL = $(ISL_LA) @ISL_LIBS@
 
