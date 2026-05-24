@@ -34,6 +34,8 @@
 
 #include "clang.h"
 
+#include "isl-interface/clang_wrap.h"
+
 using namespace clang;
 
 /* Return the element type of the given array type.
@@ -74,18 +76,47 @@ static QualType clang_base_or_typedef_type_core(QualType qt)
 	return qt;
 }
 
+/* Declare ElaboratedType in case it does not exist.
+ */
+namespace clang { class ElaboratedType; };
+
+/* Define an ElaboratedType that depends on "T".
+ */
+template <typename T>
+struct DependentElaboratedType {
+	typedef ElaboratedType type;
+};
+
+/* A template class with value true if the template argument
+ * has a getElaboratedType method.
+ */
+ISL_VALID_EXPR_FOR_TEMPLATE_ARG(HasGetElaboratedType, &U::getElaboratedType)
+
 /* Return the first typedef type that "qt" points to
  * or the base type if there is no such typedef type.
- * Look through any ElaboratedType sugar.
+ * Look through any ElaboratedType sugar, if clang defines
+ * an ElaboratedType type, i.e., if "T"=ASTContext has
+ * a getElaboratedType method..
  */
+template <typename T,
+	typename std::enable_if<HasGetElaboratedType<T>::value, bool>::type =
+									true>
 static QualType clang_base_or_typedef_type(QualType qt)
 {
 	const Type *type = qt.getTypePtr();
+	using ElaboratedType = typename DependentElaboratedType<T>::type;
 
 	if (isa<ElaboratedType>(type)) {
 		qt = cast<ElaboratedType>(type)->desugar();
 		return pet_clang_base_or_typedef_type(qt);
 	}
+	return clang_base_or_typedef_type_core(qt);
+}
+template <typename T,
+	typename std::enable_if<!HasGetElaboratedType<T>::value, bool>::type =
+									true>
+static QualType clang_base_or_typedef_type(QualType qt)
+{
 	return clang_base_or_typedef_type_core(qt);
 }
 
@@ -94,7 +125,7 @@ static QualType clang_base_or_typedef_type(QualType qt)
  */
 QualType pet_clang_base_or_typedef_type(QualType qt)
 {
-	return clang_base_or_typedef_type(qt);
+	return clang_base_or_typedef_type<ASTContext>(qt);
 }
 
 /* Given a record type, return the corresponding RecordDecl.
