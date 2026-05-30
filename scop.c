@@ -2829,6 +2829,42 @@ __isl_give isl_schedule *pet_scop_get_schedule(__isl_keep pet_scop *scop)
 	return isl_schedule_copy(scop->schedule);
 }
 
+/* Return the set of all identifiers present in "scop".
+ * In particular, collect all parameters in the context and
+ * all the array names, and return the result.
+ */
+__isl_give isl_id_set *pet_scop_get_ids(__isl_keep pet_scop *scop)
+{
+	int i, n;
+	isl_ctx *ctx;
+	isl_id_set *ids;
+
+	if (!scop)
+		return NULL;
+
+	ctx = isl_set_get_ctx(scop->context);
+
+	n = isl_set_dim(scop->context, isl_dim_param);
+	ids = isl_id_set_alloc(ctx, n + scop->n_array);
+
+	for (i = 0; i < n; ++i) {
+		isl_id *id;
+
+		id = isl_set_get_dim_id(scop->context, isl_dim_param, i);
+		ids = isl_id_set_insert(ids, id);
+	}
+
+	for (i = 0; i < scop->n_array; ++i) {
+		struct pet_array *array = scop->arrays[i];
+		isl_id *id;
+
+		id = isl_set_get_tuple_id(array->extent);
+		ids = isl_id_set_insert(ids, id);
+	}
+
+	return ids;
+}
+
 /* Add a reference identifier to all access expressions in "stmt".
  * "n_ref" points to an integer that contains the sequence number
  * of the next reference.

@@ -4,6 +4,7 @@
 #include <isl/aff.h>
 #include <isl/arg.h>
 #include <isl/ast_build.h>
+#include <isl/id_set.h>
 #include <isl/set.h>
 #include <isl/map.h>
 #include <isl/union_map.h>
@@ -608,6 +609,8 @@ __isl_give isl_union_map *pet_scop_get_must_kills(__isl_keep pet_scop *scop);
 /* Return the tagged definite kill access relation. */
 __isl_give isl_union_map *pet_scop_get_tagged_must_kills(
 	__isl_keep pet_scop *scop);
+/* Return the set of all identifiers present in "scop". */
+__isl_give isl_id_set *pet_scop_get_ids(__isl_keep pet_scop *scop);
 
 /* Compute a mapping from all outermost arrays (of structs) in scop
  * to their innermost members.
