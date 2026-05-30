@@ -31,11 +31,15 @@
  * Sven Verdoolaege.
  */
 
+#include <stdio.h>
+
 #include <isl/arg.h>
 #include <isl/id.h>
+#include <isl/id_set.h>
 #include <isl/id_to_id.h>
 #include <isl/options.h>
 #include <isl/printer.h>
+#include <isl/schedule_node.h>
 #include <isl/val.h>
 
 #include <pet.h>
@@ -385,6 +389,102 @@ static __isl_give isl_printer *print_user(__isl_take isl_printer *p,
 	return p;
 }
 
+/* If "node" is a leaf node, then update *depth to the maximum
+ * of its original value and the schedule depth of "node".
+ */
+static isl_bool update_depth(__isl_keep isl_schedule_node *node, void *user)
+{
+	int *depth = user;
+	int node_depth;
+
+	if (isl_schedule_node_get_type(node) != isl_schedule_node_leaf)
+		return isl_bool_true;
+	node_depth = isl_schedule_node_get_schedule_depth(node);
+	if (node_depth > *depth)
+		*depth = node_depth;
+
+	return isl_bool_false;
+}
+
+/* Return the total depth of "schedule".
+ * Return -1 in case of error.
+ *
+ * In particular, compute the maximal depth of all leaf nodes.
+ */
+static int schedule_depth(__isl_keep isl_schedule *schedule)
+{
+	int depth;
+
+	depth = 0;
+	if (isl_schedule_foreach_schedule_node_top_down(schedule, &update_depth,
+							&depth) < 0)
+		return -1;
+	return depth;
+}
+
+/* Create and return the identifier "prefix<i>".
+ */
+static __isl_give isl_id *create_identifier(isl_ctx *ctx,
+	const char *prefix, int i)
+{
+	char name[23];
+
+	snprintf(name, sizeof(name), "%s%d", prefix, i);
+	return isl_id_alloc(ctx, name, NULL);
+}
+
+/* Return a list of "n" isl_ids of the form "prefix%d" that are distinct
+ * from those in "used".
+ */
+static __isl_give isl_id_list *distinct_identifiers(__isl_keep isl_id_set *used,
+	int n, const char *prefix)
+{
+	int i, j;
+	isl_ctx *ctx;
+	isl_id_list *ids;
+
+	ctx = isl_id_set_get_ctx(used);
+	ids = isl_id_list_alloc(ctx, n);
+	for (i = 0, j = 0; i < n; ++i, ++j) {
+		isl_id *id;
+		isl_bool exists;
+
+		id = create_identifier(ctx, prefix, j);
+		while ((exists = isl_id_set_has(used, id)) == isl_bool_true) {
+			isl_id_free(id);
+			id = create_identifier(ctx, prefix, ++j);
+		}
+		ids = isl_id_list_add(ids, id);
+		if (exists < 0)
+			return isl_id_list_free(ids);
+	}
+
+	return ids;
+}
+
+/* Update "build" with a sufficient number of iterator names
+ * for the schedule of "scop" that are distinct from the identifiers of "scop".
+ */
+static __isl_give isl_ast_build *set_iterator_names(
+	__isl_take isl_ast_build *build, struct pet_scop *scop)
+{
+	int depth;
+	isl_id_set *ids;
+	isl_id_list *iterators;
+
+	depth = schedule_depth(scop->schedule);
+	if (depth < 0)
+		return isl_ast_build_free(build);
+
+	ids = pet_scop_get_ids(scop);
+	iterators = distinct_identifiers(ids, depth, "c");
+	isl_id_set_free(ids);
+
+	build = isl_ast_build_set_iterators(build, iterators);
+
+	return build;
+}
+
 /* This function is called for each each scop detected in the input file and
  * is expected to write (a transformed version of) the scop "scop"
  * to the printer "p".
@@ -433,6 +533,7 @@ static __isl_give isl_printer *transform(__isl_take isl_printer *p,
 	schedule = isl_schedule_copy(scop->schedule);
 	id2stmt = set_up_id2stmt(scop);
 	build = isl_ast_build_alloc(ctx);
+	build = set_iterator_names(build, scop);
 	build = isl_ast_build_set_at_each_domain(build, &at_domain, id2stmt);
 	node = isl_ast_build_node_from_schedule(build, schedule);
 	print_options = isl_ast_print_options_alloc(ctx);
